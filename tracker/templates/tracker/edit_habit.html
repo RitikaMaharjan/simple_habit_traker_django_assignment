@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Habit{% endblock %}
+
+{% block content %}
+<style>
+  .edit-container {
+    max-width: 480px;
+    margin: 2rem auto;
+    padding: 2rem;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+
+  h2 {
+    color: #2563eb;
+    margin-bottom: 1.5rem;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  input, select, textarea {
+    padding: 0.6rem 0.8rem;
+    font-size: 1rem;
+    border: 1.5px solid #ccc;
+    border-radius: 6px;
+    transition: border-color 0.2s ease-in-out;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: #2563eb;
+    outline: none;
+  }
+
+  button[type="submit"] {
+    background-color: #2563eb;
+    color: white;
+    padding: 0.75rem 1.2rem;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 1.1rem;
+    transition: background-color 0.3s ease;
+  }
+
+  button[type="submit"]:hover {
+    background-color: #1e40af;
+  }
+
+  a.back-link {
+    display: block;
+    margin-top: 1.5rem;
+    text-align: center;
+    color: #2563eb;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  a.back-link:hover {
+    text-decoration: underline;
+  }
+</style>
+
+<div class="edit-container">
+  <h2>Edit Habit</h2>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Save Changes</button>
+  </form>
+  <a href="{% url 'dashboard' %}" class="back-link">&larr; Back to Dashboard</a>
+</div>
+{% endblock %}

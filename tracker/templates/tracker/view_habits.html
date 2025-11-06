@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% load habit_filters %}
+
+{% block content %}
+<style>
+  main {
+    max-width: 800px;
+    margin: auto;
+    padding: 20px;
+    font-family: 'Segoe UI', sans-serif;
+    color: #1f2937;
+  }
+
+  h2 {
+    font-size: 2rem;
+    margin-bottom: 1.5rem;
+    color: #25447D;
+    text-align: center;
+  }
+
+  .habit-item {
+    background-color: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 1rem;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  }
+
+  .habit-item strong {
+    font-size: 1.25rem;
+    color: #111827;
+  }
+
+  .habit-description {
+    margin: 8px 0 6px;
+    font-size: 0.95rem;
+    color: #4b5563;
+  }
+
+  .habit-date {
+    font-size: 0.85rem;
+    color: #6b7280;
+    margin-bottom: 10px;
+  }
+
+  .habit-image {
+    max-width: 100%;
+    max-height: 200px;
+    border-radius: 0.5rem;
+    margin-bottom: 12px;
+    border: 1px solid #ddd;
+  }
+
+  .completion-history {
+    margin-top: 10px;
+  }
+
+  .completion-history h4 {
+    font-size: 1rem;
+    margin-bottom: 6px;
+    color: #374151;
+  }
+
+  .completion-history ul {
+    list-style: none;
+    padding-left: 0;
+    font-size: 0.9rem;
+  }
+
+  .completion-history li {
+    margin-bottom: 4px;
+  }
+
+  .habit-actions {
+    margin-top: 15px;
+  }
+
+  .habit-actions a {
+    margin-right: 15px;
+    text-decoration: none;
+    color: #3b82f6;
+    font-weight: 600;
+  }
+
+  .habit-actions a:hover {
+    text-decoration: underline;
+  }
+
+  .habit-actions button {
+    font-weight: 600;
+    background: none;
+    border: none;
+    color: #10b981;
+    cursor: pointer;
+    font-size: 0.95rem;
+  }
+
+  .habit-actions button:hover {
+    text-decoration: underline;
+  }
+
+  .back-link {
+    display: inline-block;
+    margin-top: 30px;
+    color: #2563eb;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .back-link:hover {
+    text-decoration: underline;
+  }
+
+  span[style*="green"] {
+    font-size: 0.95rem;
+  }
+</style>
+
+<main>
+  <h2>Your Habits 📋</h2>
+
+  {% if habits %}
+    {% for habit in habits %}
+      <div class="habit-item">
+        <strong>{{ habit.name }}</strong>
+        <div class="habit-description">{{ habit.description }}</div>
+        <div class="habit-date">Created on: {{ habit.created_at|date:"Y-m-d" }}</div>
+
+        {% if habit.image %}
+          <img class="habit-image" src="{{ habit.image.url }}" alt="{{ habit.name }}">
+        {% endif %}
+
+        <div class="completion-history">
+          <h4>Last 7 Completions:</h4>
+          <ul>
+            {% for record in habit.records.all|dictsortreversed:"date"|slice:":7" %}
+              <li>{{ record.date }} – {% if record.completed %}✅ Completed{% else %}❌ Not Completed{% endif %}</li>
+            {% empty %}
+              <li>No records yet.</li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <div class="habit-actions">
+          <a href="{% url 'edit_habit' habit.id %}">✏️ Edit</a>
+          <a href="{% url 'delete_habit' habit.id %}" onclick="return confirm('Are you sure?')">🗑️ Delete</a>
+
+          {% with today_record=habit.records.all|get_today_record %}
+            {% if today_record and today_record.completed %}
+              <span style="color: green; font-weight: bold;">✅ Completed today</span>
+            {% else %}
+              <form method="POST" action="{% url 'mark_habit_complete' habit.id %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit">✅ Mark as Complete</button>
+              </form>
+            {% endif %}
+          {% endwith %}
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <p>You have no habits yet. <a href="{% url 'add_habit' %}" style="color:#2563eb; font-weight:600;">Add one here</a>.</p>
+  {% endif %}
+
+  <a href="{% url 'dashboard' %}" class="back-link">&larr; Back to Dashboard</a>
+</main>
+{% endblock %}

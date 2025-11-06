@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  .filter-container {
+    max-width: 640px;
+    margin: 2rem auto;
+    padding: 1.5rem;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    font-family: 'Segoe UI', sans-serif;
+  }
+
+  h2 {
+    text-align: center;
+    font-size: 2rem;
+    margin-bottom: 1.5rem;
+    color: #2c3e50;
+    text-shadow: 0 0 3px rgba(0,0,0,0.1);
+  }
+
+  form label {
+    display: block;
+    margin-top: 1rem;
+    font-weight: 600;
+    color: #333;
+  }
+
+  form select,
+  form input[type="date"] {
+    width: 100%;
+    padding: 0.6rem;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    margin-top: 0.3rem;
+    font-size: 1rem;
+  }
+
+  button[type="submit"] {
+    margin-top: 1.5rem;
+    width: 100%;
+    background: linear-gradient(90deg, #4facfe, #00f2fe);
+    color: white;
+    padding: 0.7rem 1.2rem;
+    border: none;
+    font-size: 1rem;
+    font-weight: bold;
+    border-radius: 25px;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0, 153, 255, 0.4);
+    transition: transform 0.2s ease;
+  }
+
+  button[type="submit"]:hover {
+    transform: scale(1.03);
+    background: linear-gradient(90deg, #00f2fe, #4facfe);
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+    margin-top: 2rem;
+  }
+
+  li.record-card {
+    background: #f8f9fa;
+    border-left: 6px solid #ccc;
+    padding: 1rem 1.2rem;
+    margin-bottom: 1rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    transition: all 0.3s ease;
+  }
+
+  li.record-card.complete {
+    border-color: #27ae60;
+    background: #e9f9ed;
+  }
+
+  li.record-card.incomplete {
+    border-color: #e74c3c;
+    background: #fceaea;
+  }
+
+  li.record-card strong {
+    font-size: 1.1rem;
+    color: #222;
+  }
+
+  li.record-card span.date {
+    display: block;
+    font-size: 0.95rem;
+    color: #555;
+    margin-top: 0.3rem;
+  }
+
+  li.record-card span.status {
+    display: inline-block;
+    margin-top: 0.5rem;
+    font-weight: bold;
+    color: #fff;
+    background-color: #bbb;
+    border-radius: 20px;
+    padding: 0.2rem 0.7rem;
+    font-size: 0.9rem;
+  }
+
+  li.record-card.complete span.status {
+    background-color: #2ecc71;
+  }
+
+  li.record-card.incomplete span.status {
+    background-color: #e74c3c;
+  }
+
+  .no-results {
+    text-align: center;
+    margin-top: 2rem;
+    font-size: 1.1rem;
+    color: #777;
+  }
+
+  .btn-dashboard {
+    display: block;
+    margin: 2rem auto 0;
+    text-align: center;
+    background: #2c7be5;
+    color: white;
+    padding: 0.6rem 1.4rem;
+    font-weight: 600;
+    border-radius: 30px;
+    text-decoration: none;
+    font-size: 0.9rem;
+    box-shadow: 0 4px 10px rgba(44, 123, 229, 0.4);
+    transition: background 0.3s ease, transform 0.2s ease;
+    width: fit-content;
+  }
+
+  .btn-dashboard:hover {
+    background: #1a5edb;
+    transform: scale(1.05);
+  }
+</style>
+
+<div class="filter-container">
+  <h2>🔍 Filter Habit Records</h2>
+
+  <form method="get">
+    <label for="habit">Habit:</label>
+    <select name="habit" id="habit">
+      <option value="">🌐 All Habits</option>
+      {% for habit in habits %}
+        <option value="{{ habit.id }}" {% if habit.id|stringformat:"s" == request.GET.habit %}selected{% endif %}>
+          {{ habit.name }}
+        </option>
+      {% endfor %}
+    </select>
+
+    <label for="start_date">Start Date:</label>
+    <input type="date" name="start_date" value="{{ request.GET.start_date }}">
+
+    <label for="end_date">End Date:</label>
+    <input type="date" name="end_date" value="{{ request.GET.end_date }}">
+
+    <label for="completed">Completed:</label>
+    <select name="completed">
+      <option value="">🤷 Any</option>
+      <option value="true" {% if request.GET.completed == 'true' %}selected{% endif %}>✅ Yes</option>
+      <option value="false" {% if request.GET.completed == 'false' %}selected{% endif %}>❌ No</option>
+    </select>
+
+    <button type="submit">🎯 Filter</button>
+  </form>
+
+  {% if records %}
+    <ul>
+      {% for record in records %}
+        <li class="record-card {% if record.completed %}complete{% else %}incomplete{% endif %}">
+          <strong>{{ record.habit.name }}</strong>
+          <span class="date">📅 {{ record.date }}</span>
+          <span class="status">
+            {% if record.completed %}✅ Completed{% else %}❌ Not Completed{% endif %}
+          </span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="no-results">😕 No records found for the selected filters.</p>
+  {% endif %}
+
+  <a href="{% url 'dashboard' %}" class="btn-dashboard">← Back to Dashboard</a>
+</div>
+{% endblock %}

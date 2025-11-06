@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+  .delete-container {
+    max-width: 500px;
+    margin: 4rem auto;
+    background: #fff;
+    border-radius: 10px;
+    padding: 2rem;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+    text-align: center;
+    font-family: 'Segoe UI', sans-serif;
+  }
+
+  .delete-container h2 {
+    color: #e74c3c;
+    margin-bottom: 1rem;
+  }
+
+  .delete-container p {
+    font-size: 1.1rem;
+    color: #333;
+    margin-bottom: 2rem;
+  }
+
+  .delete-container form {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+  }
+
+  .delete-container button {
+    background-color: #e74c3c;
+    color: white;
+    border: none;
+    padding: 0.6rem 1.2rem;
+    border-radius: 6px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .delete-container button:hover {
+    background-color: #c0392b;
+  }
+
+  .delete-container a {
+    display: inline-block;
+    padding: 0.6rem 1.2rem;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    text-decoration: none;
+    color: #333;
+    background-color: #f9f9f9;
+    transition: background 0.2s;
+  }
+
+  .delete-container a:hover {
+    background-color: #eaeaea;
+  }
+</style>
+
+<div class="delete-container">
+  <h2>⚠️ Delete Habit</h2>
+  <p>Are you sure you want to delete <strong>"{{ habit.name }}"</strong>? This action cannot be undone.</p>
+  
+  <form method="POST">
+    {% csrf_token %}
+    <button type="submit">Yes, Delete</button>
+    <a href="{% url 'dashboard' %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}
